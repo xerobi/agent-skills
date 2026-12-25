@@ -1,4 +1,5 @@
 ---
+
 title: Never Use && with Potentially Falsy Values
 impact: CRITICAL
 impactDescription: prevents production crash

@@ -1,4 +1,5 @@
 ---
+
 title: Use Native Navigators for Navigation
 impact: HIGH
 impactDescription: native performance, platform-appropriate UI
@@ -29,8 +30,8 @@ const Stack = createStackNavigator()
 function App() {
   return (
     <Stack.Navigator>
-      <Stack.Screen name='Home' component={HomeScreen} />
-      <Stack.Screen name='Details' component={DetailsScreen} />
+      <Stack.Screen name="Home" component={HomeScreen} />
+      <Stack.Screen name="Details" component={DetailsScreen} />
     </Stack.Navigator>
   )
 }
@@ -46,8 +47,8 @@ const Stack = createNativeStackNavigator()
 function App() {
   return (
     <Stack.Navigator>
-      <Stack.Screen name='Home' component={HomeScreen} />
-      <Stack.Screen name='Details' component={DetailsScreen} />
+      <Stack.Screen name="Home" component={HomeScreen} />
+      <Stack.Screen name="Details" component={DetailsScreen} />
     </Stack.Navigator>
   )
 }
@@ -76,8 +77,8 @@ const Tab = createBottomTabNavigator()
 function App() {
   return (
     <Tab.Navigator>
-      <Tab.Screen name='Home' component={HomeScreen} />
-      <Tab.Screen name='Settings' component={SettingsScreen} />
+      <Tab.Screen name="Home" component={HomeScreen} />
+      <Tab.Screen name="Settings" component={SettingsScreen} />
     </Tab.Navigator>
   )
 }
@@ -94,14 +95,14 @@ function App() {
   return (
     <Tab.Navigator>
       <Tab.Screen
-        name='Home'
+        name="Home"
         component={HomeScreen}
         options={{
           tabBarIcon: () => ({ sfSymbol: 'house' }),
         }}
       />
       <Tab.Screen
-        name='Settings'
+        name="Settings"
         component={SettingsScreen}
         options={{
           tabBarIcon: () => ({ sfSymbol: 'gear' }),
@@ -121,13 +122,13 @@ import { NativeTabs } from 'expo-router/unstable-native-tabs'
 export default function TabLayout() {
   return (
     <NativeTabs>
-      <NativeTabs.Trigger name='index'>
+      <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf='house.fill' md='home' />
+        <NativeTabs.Trigger.Icon sf="house.fill" md="home" />
       </NativeTabs.Trigger>
-      <NativeTabs.Trigger name='settings'>
+      <NativeTabs.Trigger name="settings">
         <NativeTabs.Trigger.Label>Settings</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf='gear' md='settings' />
+        <NativeTabs.Trigger.Icon sf="gear" md="settings" />
       </NativeTabs.Trigger>
     </NativeTabs>
   )
@@ -144,11 +145,11 @@ behind the translucent tab bar. If you need to disable this, use
 **Incorrect (custom header component):**
 
 ```tsx
-<Stack.Screen
-  name='Profile'
+;<Stack.Screen
+  name="Profile"
   component={ProfileScreen}
   options={{
-    header: () => <CustomHeader title='Profile' />,
+    header: () => <CustomHeader title="Profile" />,
   }}
 />
 ```
@@ -156,8 +157,8 @@ behind the translucent tab bar. If you need to disable this, use
 **Correct (native header options):**
 
 ```tsx
-<Stack.Screen
-  name='Profile'
+;<Stack.Screen
+  name="Profile"
   component={ProfileScreen}
   options={{
     title: 'Profile',

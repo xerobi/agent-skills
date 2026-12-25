@@ -1,4 +1,5 @@
 ---
+
 title: Avoid Boolean Prop Proliferation
 impact: CRITICAL
 impactDescription: prevents unmaintainable component variants
@@ -32,13 +33,7 @@ function Composer({
       ) : isThread ? (
         <AlsoSendToChannelField id={channelId} />
       ) : null}
-      {isEditing ? (
-        <EditActions />
-      ) : isForwarding ? (
-        <ForwardActions />
-      ) : (
-        <DefaultActions />
-      )}
+      {isEditing ? <EditActions /> : isForwarding ? <ForwardActions /> : <DefaultActions />}
       <Footer onSubmit={onSubmit} />
     </form>
   )

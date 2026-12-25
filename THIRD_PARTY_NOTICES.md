@@ -2,11 +2,11 @@
 
 The skills below are modified versions of MIT-licensed work. The MIT License requires this notice to stay with copies. Do not remove it.
 
-| Skills | Original work |
-| --- | --- |
+| Skills                                                                                                               | Original work                                                                      |
+| -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
 | `xerobi-react-best-practices`, `xerobi-composition-patterns`, `xerobi-react-native`, `xerobi-react-view-transitions` | Copyright (c) Vercel Labs, `vercel-labs/agent-skills` (MIT declared in its README) |
-| `xerobi-web-design-guidelines` | Copyright (c) 2025 Vercel Labs, `vercel-labs/web-interface-guidelines` |
-| `xerobi-writing-guidelines` | Copyright (c) 2026 Vercel Labs, `vercel-labs/writing-guidelines` |
+| `xerobi-web-design-guidelines`                                                                                       | Copyright (c) 2025 Vercel Labs, `vercel-labs/web-interface-guidelines`             |
+| `xerobi-writing-guidelines`                                                                                          | Copyright (c) 2026 Vercel Labs, `vercel-labs/writing-guidelines`                   |
 
 No trademark rights or endorsement are implied.
 

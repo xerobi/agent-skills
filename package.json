@@ -19,9 +19,14 @@
     "build": "npm run validate && node scripts/build-discovery.mjs",
     "preview": "npm run build && cf dev",
     "deploy": "npm run build && cf deploy",
-    "dev": "cf dev"
+    "dev": "cf dev",
+    "check": "biome check .",
+    "fix": "biome check --write .",
+    "lint:plugins": "biome lint --only=plugin ."
   },
   "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
+    "@xerobi/biome": "^0.2.7",
     "cf": "^1.4.0",
     "tar": "8.2.0",
     "typescript": "^7.1.2",

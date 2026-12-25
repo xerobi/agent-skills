@@ -1,4 +1,5 @@
 ---
+
 title: Use Compound Components Over Polymorphic Children
 impact: MEDIUM
 impactDescription: flexible composition, clearer API

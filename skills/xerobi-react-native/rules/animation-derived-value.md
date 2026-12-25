@@ -1,4 +1,5 @@
 ---
+
 title: Prefer useDerivedValue Over useAnimatedReaction
 impact: MEDIUM
 impactDescription: cleaner code, automatic dependency tracking
@@ -25,7 +26,7 @@ function MyComponent() {
     () => progress.value,
     (current) => {
       opacity.value = 1 - current
-    }
+    },
   )
 
   // ...

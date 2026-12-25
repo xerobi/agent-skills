@@ -1,4 +1,5 @@
 ---
+
 title: Pass Primitives to List Items for Memoization
 impact: HIGH
 impactDescription: enables effective memo() comparison

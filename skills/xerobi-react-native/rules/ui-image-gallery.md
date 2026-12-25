@@ -1,8 +1,9 @@
 ---
+
 title: Use Galeria for Image Galleries and Lightbox
 impact: MEDIUM
 impactDescription:
-  native shared element transitions, pinch-to-zoom, pan-to-close
+native shared element transitions, pinch-to-zoom, pan-to-close
 tags: images, gallery, lightbox, expo-image, ui
 ---
 
@@ -72,7 +73,7 @@ function Avatar({ url }: { url: string }) {
 **With low-res thumbnails and high-res fullscreen:**
 
 ```tsx
-<Galeria urls={highResUrls}>
+;<Galeria urls={highResUrls}>
   {lowResUrls.map((url, index) => (
     <Galeria.Image index={index} key={url}>
       <Image source={{ uri: url }} style={styles.thumbnail} />
@@ -84,7 +85,7 @@ function Avatar({ url }: { url: string }) {
 **With FlashList:**
 
 ```tsx
-<Galeria urls={urls}>
+;<Galeria urls={urls}>
   <FlashList
     data={urls}
     renderItem={({ item, index }) => (

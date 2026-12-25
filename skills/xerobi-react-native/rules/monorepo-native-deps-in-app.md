@@ -1,4 +1,5 @@
 ---
+
 title: Install Native Dependencies in App Directory
 impact: CRITICAL
 impactDescription: required for autolinking to work

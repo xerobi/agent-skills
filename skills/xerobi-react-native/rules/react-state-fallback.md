@@ -1,4 +1,5 @@
 ---
+
 title: Use fallback state instead of initialState
 impact: MEDIUM
 impactDescription: reactive fallbacks without syncing

@@ -9,7 +9,5 @@
     "allowImportingTsExtensions": true,
     "skipLibCheck": true
   },
-  "include": [
-    "**/*"
-  ]
+  "include": ["**/*"]
 }

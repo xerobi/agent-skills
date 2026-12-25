@@ -1,4 +1,5 @@
 ---
+
 title: Use expo-image for Optimized Images
 impact: HIGH
 impactDescription: memory efficiency, caching, blurhash placeholders, progressive loading
@@ -32,7 +33,7 @@ function Avatar({ url }: { url: string }) {
 **With blurhash placeholder:**
 
 ```tsx
-<Image
+;<Image
   source={{ uri: url }}
   placeholder={{ blurhash: 'LGF5]+Yk^6#M@-5c,1J5@[or[Q6.' }}
   contentFit="cover"
@@ -44,12 +45,7 @@ function Avatar({ url }: { url: string }) {
 **With priority and caching:**
 
 ```tsx
-<Image
-  source={{ uri: url }}
-  priority="high"
-  cachePolicy="memory-disk"
-  style={styles.hero}
-/>
+;<Image source={{ uri: url }} priority="high" cachePolicy="memory-disk" style={styles.hero} />
 ```
 
 **Key props:**

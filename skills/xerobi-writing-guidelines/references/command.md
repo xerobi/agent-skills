@@ -86,7 +86,7 @@ Read files, check against rules below. Output concise but comprehensive: sacrifi
 - Code blocks need a language tag for syntax highlighting
 - TypeScript is the default for new code unless the surface is genuinely language-agnostic
 - Multi-step flows wrapped in `<Steps/>` so structure is visible
-- Highlight load-bearing lines: `` ```typescript {8-12,23-37} ``
+- Highlight load-bearing lines: ` ```typescript {8-12,23-37} `
 - ≤80 columns per line in snippets
 - ≤25 lines per snippet; split longer blocks with prose
 - Omit defaults; don't repeat variable definitions, use shared var

@@ -1,10 +1,11 @@
 ---
+
 name: {{name}}
 description: Say what the skill does, then when to use it, including the phrases a user would type.
 license: MIT
 metadata:
-  author: xerobi-labs
-  version: "1.0.0"
+author: xerobi-labs
+version: "1.0.0"
 ---
 
 # {{name}}

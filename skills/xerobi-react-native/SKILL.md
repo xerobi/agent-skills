@@ -1,14 +1,15 @@
 ---
+
 name: xerobi-react-native
 description:
-  React Native and Expo best practices for building performant mobile apps. Use
-  when building React Native components, optimizing list performance,
-  implementing animations, or working with native modules. Triggers on tasks
-  involving React Native, Expo, mobile performance, or native platform APIs.
+React Native and Expo best practices for building performant mobile apps. Use
+when building React Native components, optimizing list performance,
+implementing animations, or working with native modules. Triggers on tasks
+involving React Native, Expo, mobile performance, or native platform APIs.
 license: MIT
 metadata:
-  author: xerobi-labs
-  version: '1.0.0'
+author: xerobi-labs
+version: '1.0.0'
 ---
 
 # React Native Best Practices

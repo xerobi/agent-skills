@@ -1,4 +1,5 @@
 ---
+
 title: Optimize List Performance with Stable Object References
 impact: CRITICAL
 impactDescription: virtualization relies on reference stability

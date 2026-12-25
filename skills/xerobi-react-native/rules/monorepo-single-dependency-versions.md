@@ -1,4 +1,5 @@
 ---
+
 title: Use Single Dependency Versions Across Monorepo
 impact: MEDIUM
 impactDescription: avoids duplicate bundles, version conflicts

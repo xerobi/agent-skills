@@ -1,4 +1,5 @@
 ---
+
 title: Avoid Inline Objects in renderItem
 impact: HIGH
 impactDescription: prevents unnecessary re-renders of memoized list items

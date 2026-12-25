@@ -1,4 +1,5 @@
 ---
+
 title: Measuring View Dimensions
 impact: MEDIUM
 impactDescription: synchronous measurement, avoid unnecessary re-renders

@@ -1,4 +1,5 @@
 ---
+
 title: State Must Represent Ground Truth
 impact: HIGH
 impactDescription: cleaner logic, easier debugging, single source of truth

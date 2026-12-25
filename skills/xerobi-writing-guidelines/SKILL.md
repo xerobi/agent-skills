@@ -1,11 +1,12 @@
 ---
+
 name: xerobi-writing-guidelines
 description: Review docs/prose for Writing Guidelines compliance. Use when asked to "review my docs", "check writing style", "audit prose", "review docs voice and tone", or "check this page against the writing handbook".
 license: MIT
 metadata:
-  author: xerobi-labs
-  version: "1.0.0"
-  argument-hint: <file-or-pattern>
+author: xerobi-labs
+version: "1.0.0"
+argument-hint: <file-or-pattern>
 ---
 
 # Writing Guidelines

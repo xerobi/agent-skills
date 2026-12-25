@@ -1,4 +1,5 @@
 ---
+
 title: Do Not Put Effect Events in Dependency Arrays
 impact: LOW
 impactDescription: avoids unnecessary effect re-runs and lint errors
@@ -14,10 +15,7 @@ Effect Event functions do not have a stable identity. Their identity intentional
 ```tsx
 import { useEffect, useEffectEvent } from 'react'
 
-function ChatRoom({ roomId, onConnected }: {
-  roomId: string
-  onConnected: () => void
-}) {
+function ChatRoom({ roomId, onConnected }: { roomId: string; onConnected: () => void }) {
   const handleConnected = useEffectEvent(onConnected)
 
   useEffect(() => {
@@ -37,10 +35,7 @@ Including the Effect Event in dependencies makes the effect re-run every render 
 ```tsx
 import { useEffect, useEffectEvent } from 'react'
 
-function ChatRoom({ roomId, onConnected }: {
-  roomId: string
-  onConnected: () => void
-}) {
+function ChatRoom({ roomId, onConnected }: { roomId: string; onConnected: () => void }) {
   const handleConnected = useEffectEvent(onConnected)
 
   useEffect(() => {

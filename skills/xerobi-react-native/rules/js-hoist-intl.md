@@ -1,4 +1,5 @@
 ---
+
 title: Hoist Intl Formatter Creation
 impact: LOW-MEDIUM
 impactDescription: avoids expensive object recreation
@@ -41,7 +42,7 @@ function Price({ amount }: { amount: number }) {
 ```tsx
 const dateFormatter = useMemo(
   () => new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }),
-  [locale]
+  [locale],
 )
 ```
 

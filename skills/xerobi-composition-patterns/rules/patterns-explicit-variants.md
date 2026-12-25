@@ -1,4 +1,5 @@
 ---
+
 title: Create Explicit Component Variants
 impact: MEDIUM
 impactDescription: self-documenting code, no hidden conditionals
@@ -15,13 +16,7 @@ itself.
 
 ```tsx
 // What does this component actually render?
-<Composer
-  isThread
-  isEditing={false}
-  channelId='abc'
-  showAttachments
-  showFormatting={false}
-/>
+;<Composer isThread isEditing={false} channelId="abc" showAttachments showFormatting={false} />
 ```
 
 **Correct (explicit variants):**

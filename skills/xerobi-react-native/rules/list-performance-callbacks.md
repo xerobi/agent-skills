@@ -1,4 +1,5 @@
 ---
+
 title: Hoist callbacks to the root of lists
 impact: MEDIUM
 impactDescription: Fewer re-renders and faster lists

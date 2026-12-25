@@ -1,4 +1,5 @@
 ---
+
 title: Minimize State Variables and Derive Values
 impact: MEDIUM
 impactDescription: fewer re-renders, less state drift

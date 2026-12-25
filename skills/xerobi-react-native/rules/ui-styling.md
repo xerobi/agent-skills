@@ -1,4 +1,5 @@
 ---
+
 title: Modern React Native Styling Patterns
 impact: MEDIUM
 impactDescription: consistent design, smoother borders, cleaner layouts
@@ -38,7 +39,7 @@ Follow these styling patterns for cleaner, more consistent React Native code.
 **Use `padding` for space within, `gap` for space between:**
 
 ```tsx
-<View style={{ padding: 16, gap: 12 }}>
+;<View style={{ padding: 16, gap: 12 }}>
   <Text>First</Text>
   <Text>Second</Text>
 </View>

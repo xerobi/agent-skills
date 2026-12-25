@@ -1,4 +1,5 @@
 ---
+
 title: Wrap Strings in Text Components
 impact: CRITICAL
 impactDescription: prevents runtime crash

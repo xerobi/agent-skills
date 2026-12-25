@@ -1,4 +1,5 @@
 ---
+
 title: useState Dispatch updaters for State That Depends on Current Value
 impact: MEDIUM
 impactDescription: avoids stale closures, prevents unnecessary re-renders
