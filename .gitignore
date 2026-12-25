@@ -1,0 +1,10 @@
+.DS_Store
+.env*
+.dev.vars*
+.wrangler
+dist
+node_modules
+
+!.dev.vars.example
+!.env.example
+.cloudflare/

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://skills.sh/schemas/skills.sh.schema.json",
+  "notGrouped": "bottom",
+  "groupings": [
+    {
+      "title": "React",
+      "description": "Production-quality React, Next.js and React Native interfaces.",
+      "skills": [
+        "xerobi-react-best-practices",
+        "xerobi-composition-patterns",
+        "xerobi-react-view-transitions",
+        "xerobi-react-native"
+      ]
+    },
+    {
+      "title": "Design and writing",
+      "description": "Reviews of web interfaces, accessibility and documentation.",
+      "skills": ["xerobi-web-design-guidelines", "xerobi-writing-guidelines"]
+    }
+  ]
+}
