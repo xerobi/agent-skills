@@ -15,7 +15,11 @@
     {
       "title": "Design and writing",
       "description": "Reviews of web interfaces, accessibility and documentation.",
-      "skills": ["xerobi-web-design-guidelines", "xerobi-writing-guidelines"]
+      "skills": [
+        "xerobi-web-design-guidelines",
+        "xerobi-writing-guidelines",
+        "xerobi-design"
+      ]
     }
   ]
 }

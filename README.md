@@ -4,14 +4,28 @@ Skills for AI coding agents, maintained by [Xerobi Labs](https://xerobi.com). Th
 
 ## Skills
 
-| Skill                           | Use it for                                                           |
-| ------------------------------- | -------------------------------------------------------------------- |
-| `xerobi-react-best-practices`   | Writing, reviewing and refactoring React and Next.js for performance |
-| `xerobi-composition-patterns`   | Component APIs, compound components, boolean prop sprawl             |
-| `xerobi-react-view-transitions` | Page, route and shared element animations                            |
-| `xerobi-react-native`           | React Native and Expo performance, UI and structure                  |
-| `xerobi-web-design-guidelines`  | UI, accessibility and UX reviews                                     |
-| `xerobi-writing-guidelines`     | Documentation and prose reviews                                      |
+| Skill | Use it for |
+| --- | --- |
+| `xerobi-react-best-practices` | Writing, reviewing and refactoring React and Next.js for performance |
+| `xerobi-composition-patterns` | Component APIs, compound components, boolean prop sprawl |
+| `xerobi-react-view-transitions` | Page, route and shared element animations |
+| `xerobi-react-native` | React Native and Expo performance, UI and structure |
+| `xerobi-web-design-guidelines` | UI, accessibility and UX reviews |
+| `xerobi-writing-guidelines` | Documentation and prose reviews |
+
+`xerobi-design` is added by the sync below.
+
+## Sync the design skill
+
+`xerobi-design` is maintained in [xerobi/ui](https://github.com/xerobi/ui). Edit it there: a sync replaces the local copy.
+
+```bash
+npm run sync:design
+DESIGN_REPO=git@github.com:xerobi/ui.git npm run sync:design   # over SSH
+DESIGN_REF=v1.0.0 npm run sync:design                          # a tag or branch
+```
+
+Review the diff and commit it. The synced commit is recorded in `skills/xerobi-design/.source.json`.
 
 ## Install
 
@@ -42,11 +56,11 @@ npm run preview                   # serve the discovery index locally
 
 A push to `main` builds `dist/` and deploys it as a Cloudflare Worker with static assets on the routes in `wrangler.jsonc`.
 
-| URL                                                       | Content                                                              |
-| --------------------------------------------------------- | -------------------------------------------------------------------- |
+| URL | Content |
+| --- | --- |
 | `https://www.xerobi.com/agent-skills/<skill-name>/<file>` | Any file of a skill, such as `SKILL.md` or `rules/async-parallel.md` |
-| `https://www.xerobi.com/agent-skills/<skill-name>.tar.gz` | The whole skill, for skills with more than one file                  |
-| `https://xerobi.com/.well-known/agent-skills/index.json`  | Discovery index used by `npx skills add`                             |
+| `https://www.xerobi.com/agent-skills/<skill-name>.tar.gz` | The whole skill, for skills with more than one file |
+| `https://xerobi.com/.well-known/agent-skills/index.json` | Discovery index used by `npx skills add` |
 
 Deploying needs:
 

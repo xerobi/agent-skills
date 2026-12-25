@@ -16,6 +16,7 @@ skills/xerobi-<name>/
 
 ## Rules
 
+- Never edit a synced skill (one with `.source.json`). Change it in its source repository.
 - Create skills with `npm run new -- <name>`.
 - Keep `SKILL.md` under 500 lines. Move detail into `references/` or `rules/`.
 - Write descriptions that say what the skill does and when to use it.
