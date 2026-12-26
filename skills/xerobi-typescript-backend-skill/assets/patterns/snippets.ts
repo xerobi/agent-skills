@@ -1,7 +1,6 @@
 import { and, asc, eq, sql } from 'drizzle-orm'
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres'
 import { integer, pgTable, text } from 'drizzle-orm/pg-core'
-import { Hono } from 'hono'
 
 export const docs = pgTable('docs', {
   id: text('id').primaryKey(),
@@ -69,12 +68,3 @@ export async function verifySignature(secret: string, timestamp: string, raw: st
   const signature = Uint8Array.from(hex.match(/../g) ?? [], (b) => Number.parseInt(b, 16))
   return crypto.subtle.verify('HMAC', key, signature, enc.encode(`${timestamp}.${raw}`))
 }
-
-export const limited = new Hono<{
-  Bindings: { RATE_LIMITER: RateLimit }
-  Variables: { userId: string }
-}>().use(async (c, next) => {
-  const { success } = await c.env.RATE_LIMITER.limit({ key: c.get('userId') })
-  if (!success) return c.json({ error: { code: 'rate_limited' } }, 429)
-  await next()
-})

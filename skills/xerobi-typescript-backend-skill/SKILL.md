@@ -1,16 +1,16 @@
 ---
 name: xerobi-typescript-backend-skill
-description: Build and review Xerobi TypeScript backends on Hono and Cloudflare Workers with Zod, @hono/zod-openapi, @hono/zod-validator, Scalar, @xerobi/idgen, Drizzle ORM, D1 or Postgres, and Vitest. Covers security, race conditions, idempotency and dependency hygiene. Use whenever the user creates, extends, debugs, upgrades or reviews an API, Worker, route, schema, migration or backend test, or adds or updates an npm package, even if they do not name the stack.
+description: Build and review Xerobi TypeScript backends on Hono and Cloudflare Workers with Zod, @hono/zod-openapi, @hono/zod-validator, Scalar, @xerobi/idgen, Drizzle ORM, D1 or Postgres, and Vitest. Covers security, RBAC, race conditions, idempotency, caching, images, queues, rate limiting, observability, rollback and dependency hygiene. Use whenever the user creates, extends, debugs, upgrades or reviews an API, Worker, route, schema, migration or backend test, or adds or updates an npm package, even if they do not name the stack.
 license: MIT
 metadata:
   author: xerobi-labs
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Xerobi TypeScript Backend
 
 Production backends on one stack, built in one complete pass: routes, validation,
-OpenAPI, data layer, security controls and tests together.
+OpenAPI, data layer, security controls, operations and tests together.
 
 ## Stack
 
@@ -25,11 +25,24 @@ OpenAPI, data layer, security controls and tests together.
 | ORM and migrations | `drizzle-orm`, `drizzle-kit` | [drizzle-orm.md](references/drizzle-orm.md) |
 | Database | D1 or Postgres | [d1.md](references/d1.md), [postgres.md](references/postgres.md) |
 | Tests | `vitest` | [testing.md](references/testing.md) |
+| Timeouts and circuit breaker | `cockatiel` | [resilience.md](references/resilience.md) |
 
 Read only the references the task touches. For any task that writes data, also read
 [concurrency.md](references/concurrency.md). For anything reachable over a network,
 read [security.md](references/security.md). Before adding or upgrading a package,
 read [dependencies.md](references/dependencies.md).
+
+## Topics
+
+| When the task involves | Read |
+| --- | --- |
+| Caching | [caching.md](references/caching.md) |
+| Uploads, photos, image display | [images.md](references/images.md) |
+| Lists, search, N+1, compression, latency | [performance.md](references/performance.md) |
+| Login, cookies, roles | [auth.md](references/auth.md) |
+| Rate limits, SQL injection, webhooks | [security.md](references/security.md) |
+| Timeouts, queues, idempotency, rollback, scaling | [resilience.md](references/resilience.md) |
+| Logs and tracing | [observability.md](references/observability.md) |
 
 ## Workflow
 
@@ -80,6 +93,32 @@ Each one prevents a failure that tests of the happy path never show.
 9. **Every async call is awaited or passed to `waitUntil`.**
 10. **Ask before destructive operations**: dropping or rewriting data, applying
     migrations to a remote database, deploying.
+
+## Production rules
+
+Apply these to every service unless the user says otherwise. The starter has working code
+for each, except client-side lazy loading and debouncing, which are snippets.
+
+| Area | Rule |
+| --- | --- |
+| Cache | KV cache-aside with TTL, public or keyed by user, never the source of truth |
+| Compression | Brotli at the Cloudflare edge; no compression code in the Worker |
+| Images | Stored as WebP, resized by Cloudflare at listed widths only |
+| Image UI | Lazy load with width, height and placeholder: no layout shift |
+| Queries | No N+1; paginate with a cursor; index what you filter and sort |
+| Search | Debounced and cancellable on the client; bounded and rate limited on the server |
+| Rate limit | Cloudflare native binding, never KV counters |
+| Cookies | `__Host-`, `HttpOnly`, `Secure`, `SameSite`, signed, origin check on writes |
+| Access | RBAC by permission, plus ownership in the query |
+| SQL | Bound parameters only |
+| Rollback | Transactions for data; health-checked deploy that rolls back code |
+| Latency | A p95 budget per route, measured from logs |
+| Timeouts | On every request and outbound call |
+| Failure | Circuit breaker per dependency; optional work fails softly |
+| Slow work | Queue, idempotent consumer, dead letter queue |
+| Retries | `Idempotency-Key` on writes that add or create |
+| Telemetry | Structured JSON logs and OpenTelemetry traces |
+| Scaling | Stateless: any instance serves any request |
 
 ## Adding other packages
 

@@ -14,8 +14,8 @@
     "reference": "node scripts/build-reference.mjs",
     "validate": "node scripts/validate.mjs && node scripts/build-reference.mjs --check",
     "build": "npm run validate && node scripts/build-discovery.mjs",
-    "preview": "npm run build && cf dev",
-    "deploy": "npm run build && cf deploy"
+    "preview": "npm run build && wrangler dev",
+    "deploy": "npm run build && wrangler deploy"
   },
   "devDependencies": {
     "tar": "8.2.0",

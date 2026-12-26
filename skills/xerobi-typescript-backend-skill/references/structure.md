@@ -10,14 +10,15 @@ src/
 ├─ config/       env and binding types, parsing of vars
 ├─ constants/    limits, error codes (index.ts)
 ├─ database/     Drizzle schema (client setup if shared)
-├─ libs/         app factory, router, errors, OpenAPI helpers
-├─ middleware/   auth, security, error handler
+├─ libs/         app factory, router, errors, cache, session, logger, resilience
+├─ middleware/   auth, rbac, rate limit, security, request log, error handler
 ├─ modules/
 │  └─ orders/
 │     ├─ orders.routes.ts      HTTP only
 │     ├─ orders.validator.ts   Zod schemas
 │     ├─ orders.store.ts       interface
 │     └─ orders.store.d1.ts    queries (or .pg.ts)
+│        products.photo-job.ts  queue consumer (in modules/products)
 ├─ types/        shared types (index.ts)
 ├─ utils/        pure helpers (index.ts)
 └─ index.ts      wiring only

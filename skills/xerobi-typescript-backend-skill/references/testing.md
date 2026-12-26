@@ -21,3 +21,8 @@ Two configs, because the runtimes differ.
 Success, validation failure, unknown field, missing and wrong auth, another owner's
 object, not found, conflict, replay, and concurrency. Assert database state, not only
 status codes.
+
+Also: wrong role (403), cross-site cookie write, rate limit (429), search with quote and
+wildcard input, pagination without gaps, queue message delivered twice, and an open
+circuit breaker. `test/features.d1.test.ts` has each. Call the queue consumer with
+`createMessageBatch` and `getQueueResult` from `cloudflare:test`.

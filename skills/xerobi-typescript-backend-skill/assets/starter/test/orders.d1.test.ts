@@ -62,12 +62,12 @@ describe('orders on D1', () => {
 
   it('restocks and serves the docs', async () => {
     const id = await seed(1)
-    const res = await post(`/products/${id}/restock`, { quantity: 4 })
+    const res = await post(`/products/${id}/restock`, { quantity: 4 }, { 'idempotency-key': 'restock-docs-1' })
     expect(await res.json()).toEqual({ stock: 5 })
     const doc = (await (await worker.fetch('https://api.test/openapi.json')).json()) as { paths: object }
-    expect(Object.keys(doc.paths)).toEqual(['/orders'])
+    expect(Object.keys(doc.paths).sort()).toEqual(['/orders', '/products'])
     expect(Object.keys((doc as unknown as { components: { schemas: object } }).components.schemas).sort()).toEqual(
-      ['CreateOrder', 'Error', 'Order'],
+      ['CreateOrder', 'Error', 'Order', 'OrderList', 'OrderSummary', 'Product', 'ProductList'],
     )
     expect((await worker.fetch('https://api.test/docs')).status).toBe(200)
   })

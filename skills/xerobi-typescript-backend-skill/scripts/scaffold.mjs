@@ -63,8 +63,9 @@ const scripts = {
   typecheck: 'tsc',
   test: 'vitest run',
   'db:generate': `drizzle-kit generate --config drizzle.${db}.config.ts`,
+  deploy: 'node scripts/deploy.mjs',
 }
-const dependencies = ['hono', 'zod', '@hono/zod-openapi', '@hono/zod-validator', '@scalar/hono-api-reference', '@xerobi/idgen', 'drizzle-orm']
+const dependencies = ['hono', 'zod', '@hono/zod-openapi', '@hono/zod-validator', '@scalar/hono-api-reference', '@xerobi/idgen', 'drizzle-orm', 'cockatiel']
 const devDependencies = ['drizzle-kit', 'wrangler', 'vitest', 'typescript', '@types/node']
 if (db === 'd1') devDependencies.push('@cloudflare/vitest-plugin')
 else {
@@ -112,12 +113,12 @@ if (layout === 'single') {
   for (const name of ['constants', 'utils', 'types']) rmSync(join(app, 'src', name), { recursive: true })
 
   // Point imports at the packages. Inside validators, siblings stay relative.
-  for (const file of [...files(join(app, 'src')), ...files(join(root, 'packages'))]) {
+  for (const file of [...files(join(app, 'src')), ...files(join(app, 'test')), ...files(join(root, 'packages'))]) {
     if (!file.endsWith('.ts')) continue
     const inValidators = dirname(file) === join(root, 'packages/validators/src')
     const source = readFileSync(file, 'utf8')
     const next = source
-      .replace(/'(?:\.\.?\/)+(constants|utils|types)'/g, "'@repo/$1'")
+      .replace(/'(?:\.\.?\/)+(?:src\/)?(constants|utils|types)'/g, "'@repo/$1'")
       .replace(/'\.\.?\/(?:[\w-]+\/)*([\w-]+\.validator)'/g, (_, mod) => (inValidators ? `'./${mod}'` : "'@repo/validators'"))
     if (next !== source) writeFileSync(file, next)
   }

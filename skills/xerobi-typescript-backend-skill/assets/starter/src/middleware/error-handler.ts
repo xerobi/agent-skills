@@ -1,13 +1,21 @@
+import { isBrokenCircuitError, isTaskCancelledError } from 'cockatiel'
 import type { ErrorHandler } from 'hono'
 import { HTTPException } from 'hono/http-exception'
 
 import type { AppEnv } from '../config/env'
 import { ERROR_CODES } from '../constants'
 import { AppError, fail } from '../libs/errors'
+import { logger } from '../libs/logger'
 
 export const errorHandler: ErrorHandler<AppEnv> = (error, c) => {
-  if (error instanceof AppError) return fail(c, error.status as 404, error.code, error.message)
-  if (error instanceof HTTPException) return error.getResponse()
-  console.error(JSON.stringify({ requestId: c.get('requestId'), error: String(error.stack) }))
+  if (error instanceof AppError) return fail(c, error.status, error.code, error.message)
+  if (error instanceof HTTPException) {
+    if (error.status === 504) return fail(c, 504, ERROR_CODES.timeout, error.message)
+    return error.getResponse()
+  }
+  logger.error('unhandled_error', { requestId: c.get('requestId'), stack: String(error.stack) })
+  if (isBrokenCircuitError(error) || isTaskCancelledError(error)) {
+    return fail(c, 503, ERROR_CODES.unavailable, 'A dependency is unavailable')
+  }
   return fail(c, 500, ERROR_CODES.internal, 'Internal error')
 }

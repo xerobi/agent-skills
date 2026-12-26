@@ -1,4 +1,4 @@
-import { and, eq, gte, sql } from 'drizzle-orm'
+import { and, desc, eq, lt, or, gte, sql } from 'drizzle-orm'
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres'
 
 import { idgen } from '@xerobi/idgen'
@@ -6,11 +6,37 @@ import { idgen } from '@xerobi/idgen'
 import { orders, products } from '../../database/schema.pg'
 import { outOfStock, productNotFound } from '../../libs/errors'
 import type { Order } from '../../types'
-import { errorChain } from '../../utils'
+import { errorChain, toPage } from '../../utils'
 import type { OrderStore } from './orders.store'
 
 export function pgOrderStore(db: NodePgDatabase): OrderStore {
   return {
+    async list(userId, { cursor, limit }) {
+      const [ms, id] = cursor?.split('~') ?? []
+      const at = ms ? new Date(Number(ms)) : undefined
+      const rows = await db
+        .select({
+          id: orders.id,
+          productId: orders.productId,
+          productName: products.name,
+          quantity: orders.quantity,
+          createdAt: orders.createdAt,
+        })
+        .from(orders)
+        .innerJoin(products, eq(products.id, orders.productId))
+        .where(
+          and(
+            eq(orders.userId, userId),
+            at && id
+              ? or(lt(orders.createdAt, at), and(eq(orders.createdAt, at), lt(orders.id, id)))
+              : undefined,
+          ),
+        )
+        .orderBy(desc(orders.createdAt), desc(orders.id))
+        .limit(limit + 1)
+      return toPage(rows, limit, (o) => `${o.createdAt.getTime()}~${o.id}`)
+    },
+
     async place(input) {
       const order: Order = { ...input, id: idgen.generate('order'), createdAt: new Date() }
       try {
