@@ -1,9 +1,9 @@
-import { createRoute, z } from '@hono/zod-openapi'
+import { createRoute } from '@hono/zod-openapi'
 import type { Context } from 'hono'
 
 import type { AppEnv } from '../../config/env'
 import { keyReused } from '../../libs/errors'
-import { ErrorResponse, json } from '../../libs/openapi'
+import { errors, IdempotencyHeader, json, signedIn } from '../../libs/openapi'
 import { createRouter } from '../../libs/router'
 import { span } from '../../libs/tracing'
 import { auth } from '../../middleware/auth'
@@ -16,37 +16,34 @@ import { CreateOrder, OrderList, OrderQuery, OrderResponse } from './orders.vali
 const createOrder = createRoute({
   method: 'post',
   path: '/',
-  security: [{ Bearer: [] }],
+  tags: ['Orders'],
+  operationId: 'createOrder',
+  summary: 'Place an order',
+  description: 'Needs `orders:create`. Takes stock at once. Never oversells.',
+  security: signedIn,
   middleware: [auth, requirePermission('orders:create'), rateLimit('user')] as const,
   request: {
-    headers: z.object({ 'idempotency-key': z.string().min(8).max(128) }),
+    headers: IdempotencyHeader,
     body: { required: true, content: { 'application/json': { schema: CreateOrder } } },
   },
   responses: {
-    200: json(OrderResponse, 'Replay of an earlier request'),
+    200: json(OrderResponse, 'Replay: this key already created the order'),
     201: json(OrderResponse, 'Order created'),
-    400: json(ErrorResponse, 'Invalid request'),
-    401: json(ErrorResponse, 'Missing or invalid credentials'),
-    403: json(ErrorResponse, 'Role lacks permission'),
-    429: json(ErrorResponse, 'Too many requests'),
-    404: json(ErrorResponse, 'Product not found'),
-    409: json(ErrorResponse, 'Out of stock'),
-    422: json(ErrorResponse, 'Idempotency key reused with a different body'),
+    ...errors(400, 401, 403, 404, 409, 413, 422),
   },
 })
 
 const listOrders = createRoute({
   method: 'get',
   path: '/',
-  security: [{ Bearer: [] }],
+  tags: ['Orders'],
+  operationId: 'listOrders',
+  summary: 'List your orders',
+  description: 'Needs `orders:read`. Only your own orders, newest first.',
+  security: signedIn,
   middleware: [auth, requirePermission('orders:read')] as const,
   request: { query: OrderQuery },
-  responses: {
-    200: json(OrderList, 'Your orders, newest first'),
-    400: json(ErrorResponse, 'Invalid query'),
-    401: json(ErrorResponse, 'Missing or invalid credentials'),
-    403: json(ErrorResponse, 'Role lacks permission'),
-  },
+  responses: { 200: json(OrderList, 'A page of orders'), ...errors(400, 401, 403) },
 })
 
 const present = (o: Order) => ({

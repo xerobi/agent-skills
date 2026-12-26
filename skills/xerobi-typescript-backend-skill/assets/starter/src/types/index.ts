@@ -1,5 +1,7 @@
 import type { CreateOrderInput } from '../modules/orders/orders.validator'
 
+// Every `id` in these types is the public UUID v4. Internal keys stay inside the stores.
+
 export type NewOrder = CreateOrderInput & { userId: string; idempotencyKey: string }
 
 export type Order = NewOrder & { id: string; createdAt: Date }

@@ -11,7 +11,7 @@ Code: `src/libs/cache.ts`, used by the product list.
 - **Cache-aside with a TTL**, written through `waitUntil`. `expirationTtl` is at least 60 s.
 - **Fail open.** A KV error reads from the database; it never fails the request.
 - **The key holds everything that changes the answer**, including the user or tenant id
-  for private data, and a version prefix (`products:v1:`) so a shape change is safe.
+  for private data, and a version prefix (`products:v2:`) so a shape change is safe.
   Keys are limited to 512 bytes.
 - **One write per second per key.** Do not write on every request or keep counters.
 - Do not rely on delete or overwrite for instant invalidation. If a change must be seen

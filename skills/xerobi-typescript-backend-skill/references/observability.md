@@ -17,11 +17,11 @@ Code: `libs/logger.ts`, `middleware/request-log.ts`.
 
 Workers traces D1, KV, R2, Queue and `fetch` calls by itself once enabled:
 
-```jsonc
-"observability": {
-  "enabled": true,
-  "traces": { "enabled": true, "head_sampling_rate": 0.1, "destinations": ["<name>"] }
-}
+```ts
+observability: {
+  enabled: true,
+  traces: { enabled: true, headSamplingRate: 0.1, destinations: ['<name>'] },
+},
 ```
 
 - `destinations` exports over OTLP. Create the destination (endpoint and auth header) in

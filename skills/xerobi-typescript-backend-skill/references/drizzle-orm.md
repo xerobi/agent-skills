@@ -17,7 +17,7 @@ reports as moderate. It is a development tool. Do not accept
 - One schema file per dialect: `sqlite-core` for D1, `pg-core` for Postgres.
 - Put invariants in the database: `notNull`, `unique`, `references`, `check`. Code paths
   multiply; constraints do not get skipped.
-- Index every foreign key and filter column you query.
+- Ids and columns: [database-design.md](database-design.md). Indexes: [indexing.md](indexing.md).
 
 ## Queries
 
@@ -35,7 +35,7 @@ db.update(t).set({ n: sql`${t.n} + ${qty}` }).where(eq(t.id, id)).returning()
 ## Migrations
 
 `drizzle-kit generate`, review the SQL, commit it. Apply with
-`wrangler d1 migrations apply <db> --local|--remote` or `drizzle-kit migrate`.
+`npm run db:migrate:local` / `db:migrate:remote` (D1) or `drizzle-kit migrate`.
 
 - Never use `drizzle-kit push` against shared or production data.
 - A generated rename may be a drop plus an add. Read the SQL.

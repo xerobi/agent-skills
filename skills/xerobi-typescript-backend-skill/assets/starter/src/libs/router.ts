@@ -5,7 +5,7 @@ import type { AppEnv } from '../config/env'
 import { ERROR_CODES } from '../constants'
 import { fail } from './errors'
 
-/** Shared hook for both `createRoute` and `zValidator`. */
+/** Gives validation failures the standard error shape. */
 export function onInvalid(result: { success: boolean; error?: unknown }, c: Context) {
   if (!result.success) {
     return fail(c, 400, ERROR_CODES.validation, z.prettifyError(result.error as z.ZodError))

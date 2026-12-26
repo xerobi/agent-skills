@@ -25,8 +25,8 @@ Use Cloudflare's native
 [rate limiting binding](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/),
 **never a KV counter**. Code: `middleware/rate-limit.ts`.
 
-```jsonc
-"ratelimits": [{ "name": "RATE_LIMITER", "namespace_id": "1001", "simple": { "limit": 100, "period": 60 } }]
+```ts
+RATE_LIMITER: bindings.rateLimit({ namespace: '1001', simple: { limit: 100, period: 60 } }),
 ```
 
 - By IP (`cf-connecting-ip`) before auth, by user id after it, on login, OTP, signup,
@@ -45,7 +45,7 @@ Use Cloudflare's native
 
 ## Secrets and logs
 
-- `wrangler secret put`; `.dev.vars` and `.env` are gitignored.
+- `cf workers secrets update` (cf-cli.md); `.dev.vars` and `.env` are gitignored.
 - Never log tokens, codes, passwords, cookies, connection strings or whole bodies.
 - A leaked secret is rotated, not just deleted from history.
 

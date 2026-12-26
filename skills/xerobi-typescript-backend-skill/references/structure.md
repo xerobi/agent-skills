@@ -47,7 +47,7 @@ Rename `@repo` to the project's scope. Do not publish under `@xerobi` unless ask
 
 ```text
 constants, utils  ->  nothing
-validators        ->  constants, zod, @xerobi/idgen
+validators        ->  constants, zod
 types             ->  validators (z.infer)
 apps              ->  any package
 ```
@@ -58,7 +58,7 @@ apps              ->  any package
 - Validators use plain `zod` with `.meta({ id: 'Name' })` for OpenAPI component names, so
   clients do not pull in server libraries.
 - One `zod` version across the workspace: check with `npm ls zod` or `bun pm why zod`.
-- Refinements that use a type guard (`idgen.is`) narrow the inferred type. Annotate
-  `(v): boolean` when database rows hold plain strings.
-- Packages export TypeScript source, which Wrangler and Vitest bundle. A package that is
+- Refinements that use a type guard (`idgen.is`, `uuidgen.is`) narrow the inferred type.
+  Annotate `(v): boolean` when database rows hold plain strings.
+- Packages export TypeScript source, which Vite and Vitest bundle. A package that is
   published to a registry needs a build step.

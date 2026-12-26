@@ -1,7 +1,8 @@
 # @hono/zod-validator
 
-Use it on routes that stay out of the OpenAPI document: internal endpoints, webhooks
-after signature checks. Documented routes use `createRoute` instead.
+API endpoints use `createRoute`, so they are documented ([api-docs.md](api-docs.md)); the
+starter does not install this package. Add it only for a route that must stay out of the
+OpenAPI document, such as an inbound webhook after its signature check.
 
 ```ts
 const strictBody = zValidator('json', Schema, (result, c) => {

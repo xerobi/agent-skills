@@ -5,7 +5,7 @@ Code: `libs/session.ts`, `middleware/auth.ts`, `middleware/rbac.ts`.
 ## Secure cookie
 
 `__Host-` prefix, `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`, `Max-Age`, signed with
-`SESSION_SECRET` (32+ random bytes, `wrangler secret put`).
+`SESSION_SECRET` (32+ random bytes, `cf workers secrets update`).
 
 - Signed is not encrypted. Put only an id, role and expiry in it, and check the expiry on
   the server.

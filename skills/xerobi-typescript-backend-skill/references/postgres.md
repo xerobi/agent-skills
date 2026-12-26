@@ -12,7 +12,8 @@ guide says the Postgres.js driver is not supported there over Hyperdrive. Requir
   `idle_in_transaction_session_timeout`.
 - **Hyperdrive caches reads by default (60 s, plus 15 s stale) and writes do not purge
   it.** Auth, sessions, permissions, balances and reads after writes need a second,
-  cache-disabled binding (`wrangler hyperdrive create ... --caching-disabled`).
+  cache-disabled binding (`cf hyperdrive create --body` with `"caching": { "disabled": true }`; the body holds
+  the database password, so keep it out of shell history and logs).
 - Keep transactions short, with no network calls inside.
 - `timestamptz`, not `timestamp`. `bigint` for money in minor units; `pg` returns `int8`
   as a string.

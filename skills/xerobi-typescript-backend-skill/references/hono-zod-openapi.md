@@ -21,7 +21,8 @@ app.doc31('/openapi.json', { openapi: '3.1.0', info: { title: 'API', version: '1
 - Paths use `{id}` in `createRoute`, but `app.route('/books/:bookId', child)` when mounting.
 - `.use()`, `.get()` and friends return a plain `Hono` type. Wrap with `$()` to keep
   `OpenAPIHono`.
-- Plain `Hono` routes and sub-apps do not appear in the document.
+- Plain `Hono` routes and sub-apps do not appear in the document. Documentation rules:
+  [api-docs.md](api-docs.md).
 - `security` in a route only documents it. Enforce it with middleware.
 - Response schemas are types and documentation; responses are not filtered at run time.
   Map database rows to an explicit output object (`present()` in `orders.routes.ts`) so

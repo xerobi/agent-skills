@@ -10,6 +10,8 @@ import { logger } from '../libs/logger'
 export const errorHandler: ErrorHandler<AppEnv> = (error, c) => {
   if (error instanceof AppError) return fail(c, error.status, error.code, error.message)
   if (error instanceof HTTPException) {
+    // Thrown by Hono for a body that is not valid JSON.
+    if (error.status === 400) return fail(c, 400, ERROR_CODES.validation, error.message)
     if (error.status === 504) return fail(c, 504, ERROR_CODES.timeout, error.message)
     return error.getResponse()
   }

@@ -7,8 +7,9 @@
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "skipLibCheck": true,
-    "types": ["./worker-configuration.d.ts", "@cloudflare/vitest-plugin/types", "node"]
+    "types": ["./.cloudflare/types/index.d.ts", "@cloudflare/vitest-plugin/types", "node"]
   },
   "include": ["src", "test", "*.ts"]
 }

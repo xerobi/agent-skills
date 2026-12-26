@@ -1,6 +1,6 @@
 import { applyD1Migrations, createExecutionContext, createMessageBatch, getQueueResult } from 'cloudflare:test'
 import { env, exports } from 'cloudflare:workers'
-import { idgen } from '@xerobi/idgen'
+import { uuidgen } from '@xerobi/idgen'
 import { beforeAll, describe, expect, it } from 'vitest'
 
 import worker from '../src/index'
@@ -16,8 +16,10 @@ const ORIGIN = 'https://app.example.com'
 beforeAll(() => applyD1Migrations(testEnv.DB, testEnv.TEST_MIGRATIONS))
 
 async function seed(name = 'Widget', stock = 5) {
-  const id = idgen.generate('record')
-  await testEnv.DB.prepare('INSERT INTO products (id, name, stock) VALUES (?, ?, ?)').bind(id, name, stock).run()
+  const id = uuidgen.v4()
+  await testEnv.DB.prepare('INSERT INTO products (id, public_id, name, stock) VALUES (?, ?, ?, ?)')
+    .bind(uuidgen.v7(), id, name, stock)
+    .run()
   return id
 }
 const call = (path: string, init: RequestInit = {}) => http.fetch(`https://api.test${path}`, init)
@@ -70,7 +72,7 @@ describe('idempotent restock', () => {
     expect(results.filter((r) => r.headers.get('idempotent-replayed') === null)).toHaveLength(1)
     for (const r of results) expect(await r.json()).toEqual({ stock: 11 })
     expect((await restock(id, 'restock-same', 11)).status).toBe(422)
-    expect((await restock(idgen.generate('record'), 'restock-missing', 1)).status).toBe(404)
+    expect((await restock(uuidgen.v4(), 'restock-missing', 1)).status).toBe(404)
   })
 })
 
@@ -99,7 +101,7 @@ describe('search and pagination', () => {
   it('serves a repeated query from KV', async () => {
     await seed('Cachey')
     await list('q=cachey')
-    await expect.poll(async () => (await testEnv.CACHE.list({ prefix: 'products:v1:["cachey"' })).keys.length).toBe(1)
+    await expect.poll(async () => (await testEnv.CACHE.list({ prefix: 'products:v2:["cachey"' })).keys.length).toBe(1)
     await seed('Cachey two')
     expect((await list('q=cachey')).items).toHaveLength(1)
   })
@@ -162,6 +164,34 @@ describe('photos', () => {
     const stale = await call(`/images/${id}?v=1&w=320`, { redirect: 'manual' })
     expect(stale.status).toBe(302)
     expect(stale.headers.get('location')).toBe(`${product!.image!.url}&w=320`)
+  })
+})
+
+describe('ids', () => {
+  it('never sends an internal key to a client', async () => {
+    const id = await seed('Secretive', 9)
+    const bodies = [
+      await (await call('/orders', {
+        method: 'POST',
+        headers: { ...bearer, 'content-type': 'application/json', 'idempotency-key': 'id-leak-1' },
+        body: JSON.stringify({ productId: id, quantity: 1 }),
+      })).text(),
+      await (await call('/orders?limit=50', { headers: bearer })).text(),
+      await (await call('/products?q=secretive')).text(),
+    ].join()
+    const { results } = await testEnv.DB.prepare('SELECT id FROM products UNION SELECT id FROM orders').all<{ id: string }>()
+    expect(results.length).toBeGreaterThan(1)
+    for (const row of results) {
+      expect(uuidgen.is(row.id, 7)).toBe(true)
+      expect(bodies).not.toContain(row.id)
+    }
+    expect(uuidgen.is(JSON.parse(bodies.slice(0, bodies.indexOf('}') + 1)).id, 4)).toBe(true)
+  })
+
+  it('does not accept an internal key as an id', async () => {
+    await seed('Keyed')
+    const row = await testEnv.DB.prepare('SELECT id FROM products WHERE name = ?').bind('Keyed').first<{ id: string }>()
+    expect((await restock(row!.id, 'internal-key-1', 1)).status).toBe(400)
   })
 })
 

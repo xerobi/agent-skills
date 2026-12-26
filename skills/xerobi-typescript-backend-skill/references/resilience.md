@@ -38,7 +38,7 @@ the request answers 202.
   Cron Trigger publish unsent rows.
 
 Create both queues before deploy:
-`wrangler queues create orders-jobs && wrangler queues create orders-jobs-dlq`.
+`cf queues create --queue-name orders-jobs`, and again for `orders-jobs-dlq`.
 
 ## Automatic rollback
 
@@ -48,14 +48,15 @@ Two different things:
 cannot be rolled back; use idempotency and an outbox.
 
 **Deployments:** Workers has no built-in health-based rollback. `scripts/deploy.mjs`
-records the live version, deploys, calls `HEALTH_URL`, and runs `wrangler rollback` on
+records the live version, deploys, calls `HEALTH_URL`, and runs `cf workers deployments create` with the previous version on
 any failure or a p95 above `P95_BUDGET_MS`.
 
 ```sh
 HEALTH_URL=https://api.example.com/health/ready npm run deploy   # first time: FIRST_DEPLOY=true
 ```
 
-It is a smoke check right after deploy, not ongoing monitoring: keep alerts on error rate
+Set `WORKER_NAME` to the Worker's name, and run it through the package manager so the
+project's `cf` is on PATH. It is a smoke check right after deploy, not ongoing monitoring: keep alerts on error rate
 and p95. A rollback restores code and config only, **not migrations or data**, so use
 expand then contract: add, deploy code that works with both, remove later. For riskier
 releases use

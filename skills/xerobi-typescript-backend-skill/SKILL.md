@@ -1,10 +1,10 @@
 ---
 name: xerobi-typescript-backend-skill
-description: Build and review Xerobi TypeScript backends on Hono and Cloudflare Workers with Zod, @hono/zod-openapi, @hono/zod-validator, Scalar, @xerobi/idgen, Drizzle ORM, D1 or Postgres, and Vitest. Covers security, RBAC, race conditions, idempotency, caching, images, queues, rate limiting, observability, rollback and dependency hygiene. Use whenever the user creates, extends, debugs, upgrades or reviews an API, Worker, route, schema, migration or backend test, or adds or updates an npm package, even if they do not name the stack.
+description: Build and review Xerobi TypeScript backends on Hono and Cloudflare Workers with Zod, @hono/zod-openapi, @hono/zod-validator, Scalar, @xerobi/idgen, Drizzle ORM, D1 or Postgres, and Vitest, using the cf CLI and cloudflare.config.ts. Covers Wrangler-to-cf migration, security, RBAC, race conditions, idempotency, caching, images, queues, rate limiting, observability, rollback and dependency hygiene. Use whenever the user creates, extends, debugs, upgrades or reviews an API, Worker, route, schema, migration or backend test, or adds or updates an npm package, even if they do not name the stack.
 license: MIT
 metadata:
   author: xerobi-labs
-  version: "1.1.0"
+  version: "1.3.0"
 ---
 
 # Xerobi TypeScript Backend
@@ -19,12 +19,13 @@ OpenAPI, data layer, security controls, operations and tests together.
 | HTTP framework | `hono` (5.x) | [hono.md](references/hono.md) |
 | Schemas | `zod` (4.x) | [zod.md](references/zod.md) |
 | Documented routes | `@hono/zod-openapi` | [hono-zod-openapi.md](references/hono-zod-openapi.md) |
-| Validation on plain Hono routes | `@hono/zod-validator` | [hono-zod-validator.md](references/hono-zod-validator.md) |
+| Validation on undocumented routes | `@hono/zod-validator` | [hono-zod-validator.md](references/hono-zod-validator.md) |
 | API docs UI | `@scalar/hono-api-reference` | [scalar.md](references/scalar.md) |
 | IDs and OTPs | `@xerobi/idgen` | [xerobi-idgen.md](references/xerobi-idgen.md) |
 | ORM and migrations | `drizzle-orm`, `drizzle-kit` | [drizzle-orm.md](references/drizzle-orm.md) |
 | Database | D1 or Postgres | [d1.md](references/d1.md), [postgres.md](references/postgres.md) |
 | Tests | `vitest` | [testing.md](references/testing.md) |
+| CLI, config, dev and deploy | `cf`, `cloudflare.config.ts`, `@cloudflare/vite-plugin` | [cf-cli.md](references/cf-cli.md) |
 | Timeouts and circuit breaker | `cockatiel` | [resilience.md](references/resilience.md) |
 
 Read only the references the task touches. For any task that writes data, also read
@@ -36,28 +37,39 @@ read [dependencies.md](references/dependencies.md).
 
 | When the task involves | Read |
 | --- | --- |
+| How to plan and deliver work | [workflow.md](references/workflow.md) |
+| Tables, ids, columns | [database-design.md](references/database-design.md) |
+| Indexes, query plans | [indexing.md](references/indexing.md) |
+| Endpoints and their documentation | [api-docs.md](references/api-docs.md) |
 | Caching | [caching.md](references/caching.md) |
 | Uploads, photos, image display | [images.md](references/images.md) |
 | Lists, search, N+1, compression, latency | [performance.md](references/performance.md) |
 | Login, cookies, roles | [auth.md](references/auth.md) |
 | Rate limits, SQL injection, webhooks | [security.md](references/security.md) |
 | Timeouts, queues, idempotency, rollback, scaling | [resilience.md](references/resilience.md) |
+| Cloudflare commands, config, Wrangler migration | [cf-cli.md](references/cf-cli.md) |
 | Logs and tracing | [observability.md](references/observability.md) |
 
 ## Workflow
 
-1. **Inspect the project.** Read `package.json`, the Wrangler or `cloudflare.config.ts`
-   file, the schema and existing routes. Follow what is there.
-2. **Check versions.** Run `node <this-skill>/scripts/check-deps.mjs <project-dir>`.
+**Contract first, then batches.** For anything beyond a question or a tiny edit, follow
+[workflow.md](references/workflow.md): write what you will build in `contracts/`, work one
+batch at a time, and after each batch verify, mark done and remaining, and report.
+
+1. **Inspect the project.** Read `package.json`, `cloudflare.config.ts` or the Wrangler
+   file, the schema, existing routes and any open contract. Follow what is there: a
+   Wrangler project stays on Wrangler unless the user asks to migrate it.
+2. **Write the contract** from `assets/agent/contract-template.md`.
+3. **Check versions.** Run `node <this-skill>/scripts/check-deps.mjs <project-dir>`.
    These libraries move fast, so memory of an API is a lead to verify, not a fact:
    check the installed package's types or its official docs.
-3. **New project:** ask single backend or monorepo if unclear, then follow
+4. **New project:** ask single backend or monorepo if unclear, then follow
    [project-setup.md](references/project-setup.md).
-4. **Build the whole slice:** schema, migration, store, route, errors, tests.
+5. **Build each batch as a whole slice:** schema, migration, store, route, docs, tests.
    Do not leave a "v1 now, harden later" version.
-5. **Verify:** type-check, run the tests, and exercise at least one concurrent case
+6. **Verify:** type-check, run the tests, and exercise at least one concurrent case
    for every write that guards a limited resource.
-6. **Report** what changed, what was verified, and what was not.
+7. **Deliver:** update the contract; report what changed, what is left and what is unverified.
 
 ## Structure
 
@@ -92,7 +104,15 @@ Each one prevents a failure that tests of the happy path never show.
 8. **Errors leave with a stable code and a request ID**, never a stack or SQL text.
 9. **Every async call is awaited or passed to `waitUntil`.**
 10. **Ask before destructive operations**: dropping or rewriting data, applying
-    migrations to a remote database, deploying.
+    migrations to a remote database, deploying. `cf` targets the live account unless a
+    command says `--local`.
+
+## Always
+
+- **Two ids:** `id` is a UUID v7 primary key that never leaves the backend; `public_id` is
+  a UUID v4 and the only id clients see.
+- **Indexes ship with queries**, checked with `EXPLAIN`.
+- **Every route is fully documented** in OpenAPI.
 
 ## Production rules
 

@@ -21,19 +21,22 @@ database, because the suite drops its tables.
 With pnpm the script lists `esbuild`, `sharp` and `workerd` under `allowBuilds`, because
 they need their install scripts. Add nothing else there without checking the package.
 
-Before the first deploy: set the real `database_id` or Hyperdrive `id`, set
-`ALLOWED_ORIGINS`, set the secrets `API_TOKEN` and `SESSION_SECRET` with
-`wrangler secret put` (local values in `.dev.vars`), and replace the single-token auth
-with real identity if more than one caller exists. Set `compatibility_date` to today.
-
-Create the resources and copy their ids into `wrangler.jsonc`:
+Before the first deploy: create the resources, put their IDs in `cloudflare.config.ts`, set
+`ALLOWED_ORIGINS`, and replace the single-token auth with real identity if more than one
+caller exists. Set `compatibilityDate` to today.
 
 ```sh
-wrangler kv namespace create CACHE
-wrangler r2 bucket create orders-photos
-wrangler queues create orders-jobs
-wrangler queues create orders-jobs-dlq
+cf auth login
+cf d1 create --name orders
+cf kv namespaces create --title orders-cache
+cf r2 buckets create --name orders-photos
+cf queues create --queue-name orders-jobs
+cf queues create --queue-name orders-jobs-dlq
 ```
+
+Secrets `API_TOKEN` and `SESSION_SECRET`: locally in `.dev.vars`. A first deploy takes them
+from `SECRETS_FILE=.env.production npm run deploy` (gitignored file, delete it afterwards);
+later, `cf workers secrets update` ([cf-cli.md](cf-cli.md)).
 
 Give each rate limiter a `namespace_id` unused in the account. Deploy with
 `scripts/deploy.mjs` ([resilience.md](resilience.md)).
@@ -41,5 +44,5 @@ Give each rate limiter a `namespace_id` unused in the account. Deploy with
 `assets/patterns/` holds tested Postgres examples (optimistic lock, job claim,
 serializable retry, webhook signature). Copy what you need into `src/libs/`.
 
-Cloudflare also ships the `cf` CLI with typed `cloudflare.config.ts`. If the project
-already uses it, keep it. Do not migrate a project without asking.
+The starter uses `cf` and `cloudflare.config.ts`. In an existing project keep the CLI it
+already uses, and do not migrate without being asked ([cf-cli.md](cf-cli.md)).

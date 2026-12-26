@@ -1,10 +1,23 @@
+import { uuidgen } from '@xerobi/idgen'
 import { sql } from 'drizzle-orm'
 import { check, index, integer, primaryKey, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
+
+// Two ids per exposed table:
+//   id        UUID v7, primary and foreign keys, time ordered, never leaves the backend
+//   publicId  UUID v4, the only id in URLs, responses, events and logs seen by users
+const ids = () => ({
+  id: text('id')
+    .primaryKey()
+    .$defaultFn(() => uuidgen.v7()),
+  publicId: text('public_id')
+    .notNull()
+    .$defaultFn(() => uuidgen.v4()),
+})
 
 export const products = sqliteTable(
   'products',
   {
-    id: text('id').primaryKey(),
+    ...ids(),
     name: text('name').notNull(),
     stock: integer('stock').notNull(),
     imageKey: text('image_key'),
@@ -13,13 +26,17 @@ export const products = sqliteTable(
     placeholder: text('placeholder'),
     imageVersion: integer('image_version', { mode: 'number' }).notNull().default(0),
   },
-  (t) => [check('products_stock_non_negative', sql`${t.stock} >= 0`)],
+  (t) => [
+    uniqueIndex('products_public_id').on(t.publicId),
+    check('products_stock_non_negative', sql`${t.stock} >= 0`),
+  ],
 )
 
 export const orders = sqliteTable(
   'orders',
   {
-    id: text('id').primaryKey(),
+    ...ids(),
+    // From the auth system. With your own users table, store its internal id here.
     userId: text('user_id').notNull(),
     productId: text('product_id')
       .notNull()
@@ -29,11 +46,16 @@ export const orders = sqliteTable(
     createdAt: integer('created_at', { mode: 'timestamp_ms' }).notNull(),
   },
   (t) => [
+    uniqueIndex('orders_public_id').on(t.publicId),
     uniqueIndex('orders_user_idempotency').on(t.userId, t.idempotencyKey),
-    index('orders_user_created').on(t.userId, t.createdAt, t.id),
+    // "My orders, newest first": v7 ids are already in time order.
+    index('orders_user_id').on(t.userId, t.id),
+    // Foreign keys are not indexed automatically.
+    index('orders_product').on(t.productId),
   ],
 )
 
+// Internal ledger, never exposed, so the natural key is the primary key.
 export const stockAdjustments = sqliteTable(
   'stock_adjustments',
   {
@@ -45,5 +67,8 @@ export const stockAdjustments = sqliteTable(
     quantity: integer('quantity').notNull(),
     createdAt: integer('created_at', { mode: 'timestamp_ms' }).notNull(),
   },
-  (t) => [primaryKey({ columns: [t.userId, t.idempotencyKey] })],
+  (t) => [
+    primaryKey({ columns: [t.userId, t.idempotencyKey] }),
+    index('stock_adjustments_product').on(t.productId),
+  ],
 )

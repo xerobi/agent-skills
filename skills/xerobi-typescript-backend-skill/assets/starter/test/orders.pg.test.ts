@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs'
 
-import { idgen } from '@xerobi/idgen'
+import { uuidgen } from '@xerobi/idgen'
 import { eq } from 'drizzle-orm'
 import { drizzle } from 'drizzle-orm/node-postgres'
 import { Pool } from 'pg'
@@ -24,12 +24,12 @@ beforeAll(async () => {
 afterAll(() => pool.end())
 
 async function seed(stock: number) {
-  const id = idgen.generate('record')
-  await db.insert(products).values({ id, name: 'Widget', stock })
+  const id = uuidgen.v4()
+  await db.insert(products).values({ publicId: id, name: 'Widget', stock })
   return id
 }
 const stockOf = async (id: string) =>
-  (await db.select().from(products).where(eq(products.id, id)))[0]?.stock
+  (await db.select().from(products).where(eq(products.publicId, id)))[0]?.stock
 const input = (productId: string, idempotencyKey: string) => ({
   userId: 'usr_test',
   productId,
@@ -56,7 +56,7 @@ describe('orders on Postgres', () => {
   })
 
   it('maps an unknown product', async () => {
-    await expect(store.place(input(idgen.generate('record'), 'pg-missing'))).rejects.toMatchObject({
+    await expect(store.place(input(uuidgen.v4(), 'pg-missing'))).rejects.toMatchObject({
       code: 'product_not_found',
     })
   })

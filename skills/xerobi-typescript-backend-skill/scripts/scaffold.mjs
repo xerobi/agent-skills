@@ -38,6 +38,11 @@ const writeJson = (path, value) => writeFileSync(path, `${JSON.stringify(value, 
 mkdirSync(app, { recursive: true })
 cpSync(starter, app, { recursive: true })
 renameSync(join(app, 'gitignore.txt'), join(root, '.gitignore'))
+// Working rules for AI agents live at the repository root.
+const agent = fileURLToPath(new URL('../assets/agent/', import.meta.url))
+mkdirSync(join(root, 'contracts'), { recursive: true })
+cpSync(join(agent, 'AGENTS.md'), join(root, 'AGENTS.md'))
+cpSync(join(agent, 'contract-template.md'), join(root, 'contracts/TEMPLATE.md'))
 
 // Keep one database. The Postgres entry and configs take the default names.
 const drop = db === 'd1' ? 'pg' : 'd1'
@@ -45,28 +50,34 @@ for (const file of files(app)) {
   if (basename(file).split('.').includes(drop)) rmSync(file)
 }
 if (db === 'pg') {
+  rmSync(join(app, 'scripts/d1-migrate.mjs'))
   rmSync(join(app, 'src/index.ts'))
   rmSync(join(app, 'vitest.config.ts'))
-  rmSync(join(app, 'wrangler.jsonc'))
+  rmSync(join(app, 'cloudflare.config.ts'))
   renameSync(join(app, 'src/index.pg.ts'), join(app, 'src/index.ts'))
   renameSync(join(app, 'vitest.pg.config.ts'), join(app, 'vitest.config.ts'))
-  renameSync(join(app, 'wrangler.pg.jsonc'), join(app, 'wrangler.jsonc'))
-  const config = join(app, 'wrangler.jsonc')
+  renameSync(join(app, 'cloudflare.config.pg.ts'), join(app, 'cloudflare.config.ts'))
+  const config = join(app, 'cloudflare.config.ts')
   writeFileSync(config, readFileSync(config, 'utf8').replace('src/index.pg.ts', 'src/index.ts'))
   const tsconfig = join(app, 'tsconfig.json')
   writeFileSync(tsconfig, readFileSync(tsconfig, 'utf8').replace('"@cloudflare/vitest-plugin/types", ', ''))
 }
 
 const scripts = {
-  dev: 'wrangler dev',
-  types: 'wrangler types',
+  dev: 'cf dev',
+  build: 'cf build',
+  types: 'cf workers types',
   typecheck: 'tsc',
   test: 'vitest run',
   'db:generate': `drizzle-kit generate --config drizzle.${db}.config.ts`,
   deploy: 'node scripts/deploy.mjs',
+  ...(db === 'd1' && {
+    'db:migrate:local': 'node scripts/d1-migrate.mjs --local',
+    'db:migrate:remote': 'node scripts/d1-migrate.mjs --remote',
+  }),
 }
-const dependencies = ['hono', 'zod', '@hono/zod-openapi', '@hono/zod-validator', '@scalar/hono-api-reference', '@xerobi/idgen', 'drizzle-orm', 'cockatiel']
-const devDependencies = ['drizzle-kit', 'wrangler', 'vitest', 'typescript', '@types/node']
+const dependencies = ['hono', 'zod', '@hono/zod-openapi', '@scalar/hono-api-reference', '@xerobi/idgen', 'drizzle-orm', 'cockatiel']
+const devDependencies = ['drizzle-kit', 'cf', 'vite', '@cloudflare/vite-plugin', 'vitest', 'typescript', '@types/node']
 if (db === 'd1') devDependencies.push('@cloudflare/vitest-plugin')
 else {
   dependencies.push('pg')
@@ -85,7 +96,7 @@ if (layout === 'single') {
   const packages = {
     constants: { local: [], external: [] },
     utils: { local: [], external: [] },
-    validators: { local: ['constants'], external: ['zod', '@xerobi/idgen'] },
+    validators: { local: ['constants'], external: ['zod'] },
     types: { local: ['validators'], external: [] },
   }
   const linked = (names) => Object.fromEntries(names.map((n) => [`@repo/${n}`, link]))
@@ -171,5 +182,5 @@ if (pm === 'pnpm') {
 
 const run = `${pm} run`
 console.log(
-  [`cd ${root}`, ...commands, `${run} db:generate`, `${run} types`, `${run} typecheck`, db === 'pg' ? `TEST_DATABASE_URL=postgres://... ${run} test` : `${run} test`].join('\n'),
+  [`cd ${root}`, ...commands, `${run} db:generate`, ...(db === 'd1' ? [`${run} db:migrate:local`] : []), `${run} types`, `${run} typecheck`, db === 'pg' ? `TEST_DATABASE_URL=postgres://... ${run} test` : `${run} test`].join('\n'),
 )
