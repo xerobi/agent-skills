@@ -1,0 +1,3 @@
+{ "name": "orders-api-pg", "main": "src/index.pg.ts", "compatibility_date": "2026-12-19", "compatibility_flags": ["nodejs_compat"],
+  "vars": { "ALLOWED_ORIGINS": "https://app.example.com", "API_TOKEN": "test-token", "API_USER_ID": "usr_test" },
+  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "00000000000000000000000000000000", "localConnectionString": "postgres://postgres:x@127.0.0.1:5499/postgres" }] }

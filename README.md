@@ -12,6 +12,8 @@ Skills for AI coding agents, maintained by [Xerobi Labs](https://xerobi.com). Th
 | `xerobi-react-native` | React Native and Expo performance, UI and structure |
 | `xerobi-web-design-guidelines` | UI, accessibility and UX reviews |
 | `xerobi-writing-guidelines` | Documentation and prose reviews |
+| `xerobi-typescript-backend-skill` | Hono and Workers backends: validation, data, security, tests |
+| `xerobi-security-audit` | Security reviews and audits (from Cloudflare) |
 
 `xerobi-design` is added by the sync below.
 
@@ -26,6 +28,15 @@ DESIGN_REF=v1.0.0 npm run sync:design                          # a tag or branch
 ```
 
 Review the diff and commit it. The synced commit is recorded in `skills/xerobi-design/.source.json`.
+
+## Sync the security audit skill
+
+`xerobi-security-audit` is ported from [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill) at a pinned commit. Do not edit it here.
+
+```bash
+npm run sync:security-audit
+AUDIT_REF=main npm run sync:security-audit   # newer upstream; review the diff
+```
 
 ## Install
 

@@ -20,6 +20,14 @@
         "xerobi-writing-guidelines",
         "xerobi-design"
       ]
+    },
+    {
+      "title": "Backend and security",
+      "description": "TypeScript backends on Cloudflare and security audits.",
+      "skills": [
+        "xerobi-typescript-backend-skill",
+        "xerobi-security-audit"
+      ]
     }
   ]
 }

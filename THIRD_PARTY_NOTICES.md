@@ -7,6 +7,7 @@ The skills below are modified versions of MIT-licensed work. The MIT License req
 | `xerobi-react-best-practices`, `xerobi-composition-patterns`, `xerobi-react-native`, `xerobi-react-view-transitions` | Copyright (c) Vercel Labs, `vercel-labs/agent-skills` (MIT declared in its README) |
 | `xerobi-web-design-guidelines`                                                                                       | Copyright (c) 2025 Vercel Labs, `vercel-labs/web-interface-guidelines`             |
 | `xerobi-writing-guidelines`                                                                                          | Copyright (c) 2026 Vercel Labs, `vercel-labs/writing-guidelines`                   |
+| `xerobi-security-audit` | Copyright (c) 2025-2026 Cloudflare, Inc., `cloudflare/security-audit-skill` |
 
 No trademark rights or endorsement are implied.
 

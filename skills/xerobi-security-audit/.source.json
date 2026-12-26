@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/cloudflare/security-audit-skill.git",
+  "path": "skills/security-audit",
+  "ref": "ff8913ca900023b4b50b7d0db54fb9c321d7d29f",
+  "commit": "ff8913ca900023b4b50b7d0db54fb9c321d7d29f"
+}

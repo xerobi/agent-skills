@@ -3,7 +3,7 @@
 title: Use Galeria for Image Galleries and Lightbox
 impact: MEDIUM
 impactDescription:
-native shared element transitions, pinch-to-zoom, pan-to-close
+  native shared element transitions, pinch-to-zoom, pan-to-close
 tags: images, gallery, lightbox, expo-image, ui
 ---
 
