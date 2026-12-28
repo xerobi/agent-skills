@@ -9,10 +9,10 @@
   "engines": { "node": ">=22" },
   "scripts": {
     "new": "node scripts/new-skill.mjs",
-    "sync:design": "node scripts/sync-design.mjs",
+    "sync:design": "node scripts/sync-design.mjs && node scripts/copy-design.mjs",
     "sync:security-audit": "node scripts/sync-security-audit.mjs",
     "reference": "node scripts/build-reference.mjs",
-    "validate": "node scripts/validate.mjs && node scripts/build-reference.mjs --check",
+    "validate": "node scripts/validate.mjs && node scripts/build-reference.mjs --check && node scripts/copy-design.mjs --check",
     "build": "npm run validate && node scripts/build-discovery.mjs",
     "preview": "npm run build && wrangler dev",
     "deploy": "npm run build && wrangler deploy"
@@ -20,6 +20,7 @@
   "devDependencies": {
     "tar": "8.2.0",
     "wrangler": "4.177.0",
-    "yaml": "2.9.1"
+    "yaml": "2.9.1",
+        "cf": "^1.4.0"
   }
 }

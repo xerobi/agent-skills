@@ -1,0 +1,3 @@
+/* Tokens, fonts and component styles come from Xerobi. Do not add colours or sizes here. */
+@import "tailwindcss";
+@import "@xerobi/ui/styles.css";
